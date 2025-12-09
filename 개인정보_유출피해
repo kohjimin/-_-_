@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>개인정보_유출피해</title>
+
+<style>
+  body, html {
+    margin: 0; padding: 0;
+    font-family: 'Arial', sans-serif;
+  }
+
+  /* ================= */
+  /* 1. 로그인 페이지  */
+  /* ================= */
+  #loginPage {
+    display: flex; flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 50px 0;
+    background: white;
+    color: black;
+  }
+  #loginPage input, #loginPage select {
+    padding: 12px;
+    margin: 12px 0;
+    width: 280px;
+    font-size: 17px;
+  }
+  #loginPage button {
+    padding: 12px 25px; margin-top: 25px;
+    font-size: 18px; cursor: pointer;
+  }
+  #loginPage button:disabled {
+    background: #999; cursor: not-allowed;
+  }
+
+  /* 개인정보 동의 박스 */
+  #consentBox {
+    display: flex;
+    align-items: center;
+    margin-top: 15px;
+    padding: 15px 20px;
+    border: 2px solid black;
+    border-radius: 10px;
+    background-color: #f5f5f5;
+    cursor: pointer;
+    width: 320px;
+  }
+  #consentBox input {
+    width: 24px; height: 24px;
+    margin-right: 15px;
+    cursor: pointer;
+  }
+  #consentBox label {
+    font-size: 20px; font-weight: bold;
+    cursor: pointer;
+  }
+
+  /* ================= */
+  /* 2. 해킹 페이지    */
+  /* ================= */
+  #hackPage {
+    display: none;
+    position: relative;
+    height: 100vh;
+    background: #cc0000;
+    overflow: hidden;
+    color: white;
+  }
+
+  /* 메인 파란 경고창 */
+  .alertBox {
+    position: absolute;
+    top: 15%; left: 50%;
+    transform: translateX(-50%);
+    background: #005fff;
+    padding: 25px;
+    border-radius: 15px;
+    font-size: 24px;
+    font-weight: bold;
+    animation: shake 0.2s infinite alternate;
+    z-index: 1000;
+  }
+  @keyframes shake {
+    from { transform: translateX(-50%) translateY(-2px); }
+    to   { transform: translateX(-50%) translateY(2px); }
+  }
+  .alertBox button {
+    background: black; color: white;
+    border: none;
+    padding: 5px 12px;
+    cursor: pointer;
+    margin-left: 15px;
+  }
+
+  /* 개인정보 팝업 */
+  .infoPopup {
+    position: absolute;
+    width: 400px;
+    min-height: 150px;
+    background: rgba(0,0,0,0.9);
+    padding: 20px;
+    border-radius: 12px;
+    color: #ff3b3b;
+    box-shadow: 0 0 20px black;
+    font-size: 18px;
+    font-weight: bold;
+    animation: popupAppear 0.3s ease-out;
+    z-index: 999;
+  }
+  @keyframes popupAppear {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .closeBtn {
+    background: #ff3b3b;
+    border: none;
+    float: right;
+    color: white; cursor: pointer;
+    padding: 5px 10px; font-size: 14px;
+  }
+
+  /* === 최종 경고창 === */
+  #finalWarning {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.95);
+    color: #ff0000;
+    font-size: 48px;
+    font-weight: bold;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    z-index: 99999;
+  }
+
+  /* 5초 전 카운트다운 */
+  #finalTimer {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.6);
+    color: #ff0000;
+    font-size: 120px;
+    font-weight: bold;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    z-index: 99998;
+  }
+
+  /* 완전 검은 화면 */
+  #blackScreen {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: black;
+    z-index: 100000;
+  }
+</style>
+</head>
+<body>
+
+<!-- 로그인 페이지 -->
+<div id="loginPage">
+  <h1>로그인</h1>
+  <h2>개인정보를 전부 입력하세요</h2>
+
+  <input type="text" id="name" placeholder="이름">
+  <input type="date" id="dob">
+  <input type="tel" id="phone" placeholder="전화번호">
+
+  <input type="text" id="address" placeholder="집 주소">
+  <input type="number" id="family" placeholder="가족 수" min="1">
+
+  <input type="number" id="height" placeholder="키 (cm)">
+  <input type="number" id="weight" placeholder="몸무게 (kg)">
+  <input type="text" id="phoneModel" placeholder="핸드폰 기종">
+  <input type="text" id="school" placeholder="출신 중·고등학교">
+  <input type="text" id="job" placeholder="현재 직업">
+
+  <select id="gender">
+    <option value="">성별 선택</option>
+    <option value="남성">남성</option>
+    <option value="여성">여성</option>
+    <option value="기타">기타</option>
+  </select>
+
+  <div id="consentBox">
+    <input type="checkbox" id="agree">
+    <label for="agree">개인정보 수집에 동의 하시나요?</label>
+  </div>
+
+  <button id="loginBtn" disabled>로그인</button>
+</div>
+
+<!-- 해킹 페이지 -->
+<div id="hackPage">
+  <div class="alertBox" id="mainAlert">
+    ⚠ 고객님의 개인정보가 외부로 유출되었습니다 !
+    <button id="closeAlert">X</button>
+  </div>
+</div>
+
+<!-- 5초 남았을 때 카운트다운 -->
+<div id="finalTimer"></div>
+
+<!-- 최종 경고창 -->
+<div id="finalWarning">
+  ⚠ 사용자의 모든 개인정보가 전부 유출되었습니다 ⚠
+  <br><br>
+  시스템이 강제로 종료됩니다...
+</div>
+
+<!-- 완전 검은 화면 -->
+<div id="blackScreen"></div>
+
+<audio id="errorSound" src="error_sound.mp3" preload="auto"></audio>
+
+<script>
+/* 동의 체크 → 버튼 활성화 */
+document.getElementById('agree').addEventListener('change', () => {
+  document.getElementById('loginBtn').disabled =
+    !document.getElementById('agree').checked;
+});
+
+/* 로그인 버튼 */
+document.getElementById('loginBtn').addEventListener('click', () => {
+  const fields = [
+    'name','dob','phone','address','family',
+    'height','weight','phoneModel','school','job','gender'
+  ];
+
+  for (let id of fields) {
+    if (!document.getElementById(id).value) {
+      alert("모든 정보를 입력해주세요.");
+      return;
+    }
+  }
+
+  const name = document.getElementById("name").value;
+  const dob = document.getElementById("dob").value;
+  const phone = document.getElementById("phone").value;
+  const address = document.getElementById("address").value;
+  const family = document.getElementById("family").value;
+  const height = document.getElementById("height").value;
+  const weight = document.getElementById("weight").value;
+  const phoneModel = document.getElementById("phoneModel").value;
+  const school = document.getElementById("school").value;
+  const job = document.getElementById("job").value;
+  const gender = document.getElementById("gender").value;
+
+  const first = confirm("개인정보가 유출될 수 있습니다. 괜찮으십니까?");
+  if (!first) return;
+
+  const second = confirm("정말로 괜찮으십니까?");
+  if (!second) return;
+
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('hackPage').style.display = 'block';
+
+  /* 팝업 생성 속도 */
+  setInterval(() => {
+    createInfoPopup(name, dob, phone, gender, address, family, height, weight, phoneModel, school, job);
+  }, 700);
+
+  startFinalCountdown();
+});
+
+/* 24초 카운트다운 + 5초 남았을 때 화면 타이머 */
+function startFinalCountdown() {
+  let timeLeft = 24;
+
+  const timer = setInterval(() => {
+    timeLeft--;
+
+    if (timeLeft <= 5 && timeLeft > 0) {
+      const finalTimer = document.getElementById("finalTimer");
+      finalTimer.style.display = "flex";
+      finalTimer.innerHTML = timeLeft;
+    }
+
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+
+      document.getElementById("finalTimer").style.display = "none";
+      document.getElementById("finalWarning").style.display = "flex";
+
+      /* 5초 뒤 검은 화면 */
+      setTimeout(() => {
+        document.getElementById("blackScreen").style.display = "block";
+      }, 5000);
+    }
+
+  }, 1000);
+}
+
+/* 팝업 생성 */
+function createInfoPopup(name, dob, phone, gender, address, family, height, weight, phoneModel, school, job) {
+  const messages = [
+    `전화번호 ${phone}로 본인인증 시도 중...`,
+    `[Web발신] 생년월일(${dob}) 기반 신원 도용 의심`,
+    `${gender} 정보가 외부에 노출되었습니다.`,
+    `${name}님의 신분이 도용되었습니다!`,
+    `거주지 주소(${address}) 기반 위치 추적 시도 감지`,
+    `가족 수(${family}명)의 개인정보 포함 기록 유출`,
+    `키(${height}cm), 몸무게(${weight}kg) 신체 정보 유출`,
+    `사용 중인 스마트폰(${phoneModel}) 보안 위협 감지`,
+    `출신 학교(${school}) 데이터 노출`,
+    `현재 직업(${job}) 기반 금융 사기 시도 감지`
+  ];
+
+  const popup = document.createElement("div");
+  popup.className = "infoPopup";
+  popup.innerHTML = `
+    <button class="closeBtn">X</button>
+    <p>${messages[Math.floor(Math.random()*messages.length)]}</p>
+  `;
+
+  popup.style.left = Math.random() * 60 + "vw";
+  popup.style.top = Math.random() * 60 + "vh";
+
+  document.getElementById("hackPage").appendChild(popup);
+
+  popup.querySelector(".closeBtn").addEventListener("click", () => {
+    popup.remove();
+  });
+
+  const sound = document.getElementById("errorSound");
+  sound.currentTime = 0;
+  sound.play();
+}
+
+/* 메인 경고창 반복 재등장 */
+document.getElementById("closeAlert").addEventListener("click", () => {
+  const alert = document.getElementById("mainAlert");
+  alert.style.display = "none";
+  setTimeout(() => {
+    alert.style.display = "block";
+  }, 3000);
+});
+</script>
+</body>
+</html>
